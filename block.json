@@ -1,0 +1,12 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "name": "getbutterfly/gb-tab-block",
+    "title": "Metro Tabs: Tab Item",
+    "category": "widgets",
+    "icon": "welcome-widgets-menus",
+    "description": "One tab (heading + content) for use inside a Metro Tabs tab group.",
+    "keywords": ["tab", "tabs", "metro-tabs"],
+    "textDomain": "metro-tabs",
+    "apiVersion": 3,
+    "parent": ["getbutterfly/gb-tab-group"]
+}
