@@ -5,7 +5,7 @@ Plugin URI: https://getbutterfly.com/wordpress-plugins/metro-tabs/
 Requires PHP: 8.0
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 1.1.4
+Stable tag: 1.1.6
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -39,7 +39,26 @@ No settings or configuration are required. The plugin enqueues its script and st
 * Requires WordPress 6.0 or higher (block editor).
 * Requires PHP 8.0 or higher.
 
+== Screenshots ==
+
+1. Front-end tabs
+2. Front-end tabs
+3. Front-end tabs
+4. Back-end block editor with Tab Group and Tab Item blocks
+5. Back-end block editor with Tab Group and Tab Item blocks
+6. Source code demonstrating ARIA roles and keyboard navigation attributes
+
 == Changelog ==
+
+= 1.1.6 =
+* UPDATE: Tested up to WordPress 7.0
+
+
+= 1.1.5 =
+* Add WAI-ARIA Tabs pattern (roles, states, and properties)
+* Add keyboard navigation (Arrow keys, Home, End) with automatic activation
+* Add roving tabindex and visible focus styles for keyboard users
+* Rename .simple-tabs-block CSS class to .metro-tabs-block
 
 = 1.1.4 =
 * Rename all internal references from TabX to Metro Tabs

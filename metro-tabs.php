@@ -3,7 +3,7 @@
  * Plugin Name: Metro Tabs - Responsive Tabs Block
  * Plugin URI: https://getbutterfly.com/wordpress-plugins/metro-tabs/
  * Description: Add responsive tab blocks to posts and pages. Group multiple tabs, add any blocks inside each tab. No jQuery, no dependencies.
- * Version: 1.1.4
+ * Version: 1.1.6
  * Author: Ciprian Popescu
  * Author URI: https://getbutterfly.com/
  * License: GNU General Public License v3 or later
@@ -22,7 +22,7 @@ if ( ! function_exists( 'add_filter' ) ) {
     exit();
 }
 
-define( 'METRO_TABS_VERSION', '1.1.4' );
+define( 'METRO_TABS_VERSION', '1.1.6' );
 define( 'METRO_TABS_PLUGIN_FILE', __FILE__ );
 define( 'METRO_TABS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'METRO_TABS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
