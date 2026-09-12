@@ -1,11 +1,12 @@
 === Metro Tabs - Responsive Tabs Block ===
 Contributors: butterflymedia
+Donate link: https://buymeacoffee.com/wolffe
 Tags: tab, tabs, gutenberg, blocks, responsive
 Plugin URI: https://getbutterfly.com/wordpress-plugins/metro-tabs/
 Requires PHP: 8.0
 Requires at least: 6.0
-Tested up to: 7.0
-Stable tag: 1.1.6
+Tested up to: 7.1
+Stable tag: 1.1.7
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -34,6 +35,8 @@ Metro Tabs adds block-editor (Gutenberg) blocks for building tabbed content. You
 
 No settings or configuration are required. The plugin enqueues its script and styles on the front end when the page contains tab blocks.
 
+Explore more [WordPress Plugins](https://getbutterfly.com/wordpress-plugins/).
+
 = Compatibility =
 
 * Requires WordPress 6.0 or higher (block editor).
@@ -50,8 +53,13 @@ No settings or configuration are required. The plugin enqueues its script and st
 
 == Changelog ==
 
+= 1.1.7 =
+* UPDATE: Tested up to WordPress 7.1
+* DOCS: Add WordPress Plugins directory and donation link
+
 = 1.1.6 =
-* UPDATE: Tested up to WordPress 7.0
+* UPDATE: Tested up to WordPress 7.1
+* DOCS: Add WordPress Plugins directory and donation link
 
 
 = 1.1.5 =
