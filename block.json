@@ -6,7 +6,21 @@
     "icon": "welcome-widgets-menus",
     "description": "One tab (heading + content) for use inside a Metro Tabs tab group.",
     "keywords": ["tab", "tabs", "metro-tabs"],
-    "textDomain": "metro-tabs",
+    "textdomain": "metro-tabs",
     "apiVersion": 3,
-    "parent": ["getbutterfly/gb-tab-group"]
+    "parent": ["getbutterfly/gb-tab-group"],
+    "attributes": {
+        "title": {
+            "type": "string"
+        },
+        "icon": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "usesContext": ["getbutterfly/metrotabs"],
+    "supports": {
+        "html": false,
+        "reusable": false
+    }
 }

@@ -1,9 +1,11 @@
 <?php
 /**
- * Plugin Name: Metro Tabs - Responsive Tabs Block
+ * Plugin Name: Metro Tabs – Vertical, Responsive & Linkable Tabs Block
  * Plugin URI: https://getbutterfly.com/wordpress-plugins/metro-tabs/
- * Description: Add responsive tab blocks to posts and pages. Group multiple tabs, add any blocks inside each tab. No jQuery, no dependencies.
- * Version: 1.1.7
+ * Description: Tabs that go beyond Core: vertical tabs, accordion on mobile, shareable links, icons and style presets. Accessible, no jQuery.
+ * Version: 1.2.1
+ * Requires at least: 7.1
+ * Requires PHP: 8.0
  * Author: Ciprian Popescu
  * Author URI: https://getbutterfly.com/
  * License: GNU General Public License v3 or later
@@ -22,49 +24,31 @@ if ( ! function_exists( 'add_filter' ) ) {
     exit();
 }
 
-define( 'METRO_TABS_VERSION', '1.1.7' );
+define( 'METRO_TABS_VERSION', '1.2.1' );
 define( 'METRO_TABS_PLUGIN_FILE', __FILE__ );
 define( 'METRO_TABS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'METRO_TABS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 /**
- * Bootstrap the plugin by hooking script/style registration and block registration into init.
+ * Bootstrap the plugin by hooking block registration into init.
  *
  * @return void
  */
 function getbutterfly_metrotabs_setup() {
-    add_action( 'init', 'getbutterfly_metrotabs_register_scripts' );
     add_action( 'init', 'getbutterfly_metrotabs_register_block' );
 }
 
 /**
- * Register and enqueue front-end styles and scripts.
- *
- * Only loads assets on non-admin pages.
- *
- * @return void
- */
-function getbutterfly_metrotabs_register_scripts() {
-    if ( ! is_admin() ) {
-        wp_register_style( 'metrotabs-block-css', plugins_url( 'css/metrotabs-block.css', __FILE__ ), [], METRO_TABS_VERSION );
-        wp_enqueue_style( 'metrotabs-block-css', plugins_url( 'css/metrotabs-block.css', __FILE__ ), [], METRO_TABS_VERSION );
-
-        wp_register_script( 'metrotabs-block-js', plugins_url( 'js/metrotabs-block.js', __FILE__ ), [], METRO_TABS_VERSION, true );
-        wp_enqueue_script( 'metrotabs-block-js', plugins_url( 'js/metrotabs-block.js', __FILE__ ), [], METRO_TABS_VERSION, true );
-    }
-}
-
-/**
- * Register editor assets and the Tab Item and Tab Group block types.
+ * Register editor assets, the Tab Item and Tab Group block types, and the Core Tabs style pack.
  *
  * @return void
  */
 function getbutterfly_metrotabs_register_block() {
-    global $pagenow;
+    $dependencies = [ 'wp-block-editor', 'wp-blocks', 'wp-i18n', 'wp-element', 'wp-components' ];
 
-    $dependencies = ( $pagenow === 'widgets.php' ) ? [ 'wp-edit-widgets', 'wp-blocks', 'wp-i18n', 'wp-element' ] : [ 'wp-block-editor', 'wp-blocks', 'wp-i18n', 'wp-element' ];
-
+    wp_register_style( 'metrotabs-block-css', plugins_url( 'css/metrotabs.css', __FILE__ ), [], METRO_TABS_VERSION );
     wp_register_style( 'metrotabs-block-editor-css', plugins_url( 'css/metrotabs-block-editor.css', __FILE__ ), [], METRO_TABS_VERSION );
+    wp_register_script_module( 'metrotabs-view', plugins_url( 'js/metrotabs-view.js', __FILE__ ), [], METRO_TABS_VERSION );
 
     wp_register_script( 'getbutterfly-metrotabs-block', plugins_url( 'js/metrotabs-item.js', __FILE__ ), $dependencies, METRO_TABS_VERSION, false );
     wp_register_script( 'getbutterfly-metrotabs-group', plugins_url( 'js/metrotabs-group.js', __FILE__ ), array_merge( $dependencies, [ 'getbutterfly-metrotabs-block' ] ), METRO_TABS_VERSION, false );
@@ -72,19 +56,160 @@ function getbutterfly_metrotabs_register_block() {
     register_block_type(
         METRO_TABS_PLUGIN_DIR . 'block.json',
         [
-            'editor_script' => 'getbutterfly-metrotabs-block',
-            'editor_style'  => 'metrotabs-block-editor-css',
+            'editor_script'   => 'getbutterfly-metrotabs-block',
+            'editor_style'    => 'metrotabs-block-editor-css',
+            'render_callback' => 'getbutterfly_metrotabs_render_item',
         ]
     );
 
     register_block_type(
-        'getbutterfly/gb-tab-group',
+        METRO_TABS_PLUGIN_DIR . 'blocks/tab-group/block.json',
         [
-            'apiVersion'    => 3,
-            'editor_script' => 'getbutterfly-metrotabs-group',
-            'editor_style'  => 'metrotabs-block-editor-css',
+            'editor_script'   => 'getbutterfly-metrotabs-group',
+            'editor_style'    => 'metrotabs-block-editor-css',
+            'style'           => 'metrotabs-block-css',
+            'render_callback' => 'getbutterfly_metrotabs_render_group',
         ]
     );
+
+    wp_register_style( 'metrotabs-core-tabs', plugins_url( 'css/core-tabs.css', __FILE__ ), [], METRO_TABS_VERSION );
+
+    foreach ( [ 'pills' => __( 'Metro Pills', 'metro-tabs' ), 'boxed' => __( 'Metro Boxed', 'metro-tabs' ), 'segmented' => __( 'Metro Segmented', 'metro-tabs' ), 'underline' => __( 'Metro Underline', 'metro-tabs' ) ] as $name => $label ) {
+        register_block_style(
+            'core/tabs',
+            [
+                'name'         => 'metrotabs-' . $name,
+                'label'        => $label,
+                'style_handle' => 'metrotabs-core-tabs',
+            ]
+        );
+    }
+}
+
+/**
+ * Server-render a tab group as an accessible tablist with panels (and hidden accordion headings).
+ *
+ * @param array    $attributes Block attributes.
+ * @param string   $content    Saved markup (unused; rebuilt from inner blocks).
+ * @param WP_Block $block      Block instance.
+ * @return string
+ */
+function getbutterfly_metrotabs_render_group( $attributes, $content, $block ) {
+    static $group_index = 0;
+
+    // Matches the ids generated by versions before 2.0 so existing #links keep working.
+    $prefix   = 'metrotabs-g' . $group_index++ . '-';
+    $vertical = $attributes['orientation'] === 'vertical';
+    $buttons  = '';
+    $panels   = '';
+    $used     = [];
+    $items    = getbutterfly_metrotabs_items( null, count( $block->inner_blocks ) );
+
+    foreach ( $items as $index => [ $title, $icon, $inner ] ) {
+        $label = wp_strip_all_tags( $title );
+        $slug  = sanitize_title( $label ) ?: 'tab-' . ( $index + 1 );
+        $slug  = isset( $used[ $slug ] ) ? $slug . '-' . ( $index + 1 ) : $slug;
+        $id    = $prefix . $slug;
+        $icon  = sanitize_html_class( $icon );
+        $first = $index === 0;
+
+        $used[ $slug ] = true;
+
+        if ( $icon !== '' ) {
+            wp_enqueue_style( 'dashicons' );
+            $title = '<span class="dashicons dashicons-' . $icon . '" aria-hidden="true"></span>' . $title;
+        }
+
+        $buttons .= sprintf(
+            '<button type="button" role="tab" class="metrotabs-tab-trigger%s" id="%s-tab" aria-controls="%s" aria-selected="%s" tabindex="%s">%s</button>',
+            $first ? ' active' : '',
+            esc_attr( $id ),
+            esc_attr( $id ),
+            $first ? 'true' : 'false',
+            $first ? '0' : '-1',
+            wp_kses_post( $title )
+        );
+
+        $panels .= sprintf(
+            '<h3 class="metrotabs-accordion-heading"><button type="button" aria-expanded="%s" aria-controls="%s">%s</button></h3><div role="tabpanel" class="tab-pane" id="%s" aria-labelledby="%s-tab" tabindex="0"%s>%s</div>',
+            $first ? 'true' : 'false',
+            esc_attr( $id ),
+            wp_kses_post( $title ),
+            esc_attr( $id ),
+            esc_attr( $id ),
+            $first ? '' : ' hidden',
+            $inner
+        );
+    }
+
+    if ( $buttons === '' ) {
+        return '';
+    }
+
+    wp_enqueue_script_module( 'metrotabs-view' );
+
+    $wrapper = get_block_wrapper_attributes(
+        [
+            'class'                   => 'metrotabs-group' . ( $vertical ? ' is-vertical' : '' ),
+            'data-accordion'          => (string) max( 0, (int) $attributes['accordionBreakpoint'] ),
+            'data-update-url'         => $attributes['updateUrl'] ? '1' : '0',
+            'data-remember'           => $attributes['remember'] ? '1' : '0',
+            'data-animation'          => sanitize_key( $attributes['animation'] ),
+        ]
+    );
+
+    return sprintf(
+        '<div %s><div class="metro-tabs-block"><div role="tablist" class="metrotabs-tablist" aria-orientation="%s">%s</div>%s</div></div>',
+        $wrapper,
+        $vertical ? 'vertical' : 'horizontal',
+        $buttons,
+        $panels
+    );
+}
+
+/**
+ * Stack of rendered tab items. WordPress renders inner blocks before the parent's callback,
+ * so each group takes the last N items pushed (nested groups take theirs first).
+ *
+ * @param array|null $push Item to push: [ title, icon, inner HTML ].
+ * @param int        $take Number of items to pop.
+ * @return array
+ */
+function getbutterfly_metrotabs_items( $push = null, $take = 0 ) {
+    static $stack = [];
+
+    if ( $push !== null ) {
+        $stack[] = $push;
+
+        return [];
+    }
+
+    return $take > 0 ? array_splice( $stack, -$take ) : [];
+}
+
+/**
+ * Tab item render: inside a group it hands its content to the group; outside a group
+ * (content from before tab groups existed) it renders as a native disclosure.
+ *
+ * @param array    $attributes Block attributes.
+ * @param string   $content    Saved markup with rendered inner blocks.
+ * @param WP_Block $block      Block instance.
+ * @return string
+ */
+function getbutterfly_metrotabs_render_item( $attributes, $content, $block ) {
+    $title = (string) ( $attributes['title'] ?? '' );
+    $start = strpos( $content, '<div class="gb-tab-content">' );
+    $inner = $start === false ? '' : substr( $content, $start + strlen( '<div class="gb-tab-content">' ) );
+    // Drop the closing </div></div> of the saved wrapper.
+    $inner = preg_replace( '~</div>\s*</div>\s*$~', '', $inner );
+
+    if ( isset( $block->context['getbutterfly/metrotabs'] ) ) {
+        getbutterfly_metrotabs_items( [ $title, (string) ( $attributes['icon'] ?? '' ), $inner ] );
+
+        return '';
+    }
+
+    return '<details class="metrotabs-orphan"><summary>' . wp_kses_post( $title ) . '</summary>' . $inner . '</details>';
 }
 
 add_action( 'plugins_loaded', 'getbutterfly_metrotabs_setup', 10 );
