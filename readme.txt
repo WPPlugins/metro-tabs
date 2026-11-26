@@ -5,8 +5,8 @@ Tags: tabs, vertical tabs, accordion, tabs block, responsive
 Plugin URI: https://getbutterfly.com/wordpress-plugins/metro-tabs/
 Requires PHP: 8.0
 Requires at least: 7.1
-Tested up to: 7.1.3
-Stable tag: 1.2.1
+Tested up to: 7.2
+Stable tag: 1.2.2
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -47,10 +47,7 @@ Explore more [WordPress Plugins](https://getbutterfly.com/wordpress-plugins/).
 
 ### From the same author
 
-* [Active Contacts - WordPress CRM & Follow-up Plugin](https://getbutterfly.com/wordpress-plugins/active-contacts/)
-* [LazyClone - Copy a WordPress Site Without FTP](https://getbutterfly.com/wordpress-plugins/lazyclone/)
 * [Lighthouse - WordPress Performance & Speed Optimization Plugin](https://getbutterfly.com/wordpress-plugins/lighthouse/)
-* [Active Analytics - Privacy-Friendly WordPress Analytics Plugin](https://getbutterfly.com/wordpress-plugins/active-analytics/)
 * [ImagePress - WordPress Image Gallery & Community Photo Plugin](https://getbutterfly.com/wordpress-plugins/imagepress/)
 * [eCards - WordPress eCard Plugin with Email Designer](https://getbutterfly.com/wordpress-plugins/wordpress-ecards-plugin/)
 * [Repeater for Gravity Forms - Repeater Field Add-on](https://getbutterfly.com/wordpress-plugins/gravity-forms-repeater-plugin/)
@@ -67,6 +64,9 @@ Explore more [WordPress Plugins](https://getbutterfly.com/wordpress-plugins/).
 6. Source code demonstrating ARIA roles and keyboard navigation attributes
 
 == Changelog ==
+
+= 1.2.2 =
+* UPDATE: Tested up to WordPress 7.2
 
 = 1.2.1 =
 * FIX: Tab items saved with the generated block class, or with a shortcode typed into the tab body, no longer fail block validation in the editor
