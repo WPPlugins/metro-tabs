@@ -30,7 +30,11 @@ const initGroup = (group, groupIndex) => {
         }
 
         if (fromUser && group.dataset.remember === '1') {
-            localStorage.setItem(storageKey(groupIndex), panels[index].id);
+            try {
+                localStorage.setItem(storageKey(groupIndex), panels[index].id);
+            } catch {
+                // The visitor blocks storage
+            }
         }
     };
 
@@ -80,17 +84,33 @@ const initGroup = (group, groupIndex) => {
     };
 
     const fromHash = () => {
-        const index = indexFor(decodeURIComponent(location.hash.slice(1)));
+        const hash = location.hash.slice(1);
+        // Titles in Cyrillic, Greek, Chinese etc. have encoded ids, in lower case
+        let index = indexFor(hash.toLowerCase());
+
+        if (index === -1) {
+            try {
+                index = indexFor(decodeURIComponent(hash));
+            } catch {
+                // Not a valid encoded hash, so not one of ours
+            }
+        }
 
         if (index > -1) {
             select(index);
         }
     };
 
-    const remembered = group.dataset.remember === '1' ? indexFor(localStorage.getItem(storageKey(groupIndex)) ?? '') : -1;
+    if (group.dataset.remember === '1') {
+        try {
+            const remembered = indexFor(localStorage.getItem(storageKey(groupIndex)) ?? '');
 
-    if (remembered > -1) {
-        select(remembered);
+            if (remembered > -1) {
+                select(remembered);
+            }
+        } catch {
+            // The visitor blocks storage
+        }
     }
 
     fromHash();

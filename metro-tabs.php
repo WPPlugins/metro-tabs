@@ -3,7 +3,7 @@
  * Plugin Name: Metro Tabs – Vertical, Responsive & Linkable Tabs Block
  * Plugin URI: https://getbutterfly.com/wordpress-plugins/metro-tabs/
  * Description: Tabs that go beyond Core: vertical tabs, accordion on mobile, shareable links, icons and style presets. Accessible, no jQuery.
- * Version: 1.2.2
+ * Version: 1.2.3
  * Requires at least: 7.1
  * Requires PHP: 8.0
  * Author: Ciprian Popescu
@@ -24,7 +24,7 @@ if ( ! function_exists( 'add_filter' ) ) {
     exit();
 }
 
-define( 'METRO_TABS_VERSION', '1.2.2' );
+define( 'METRO_TABS_VERSION', '1.2.3' );
 define( 'METRO_TABS_PLUGIN_FILE', __FILE__ );
 define( 'METRO_TABS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'METRO_TABS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -103,7 +103,8 @@ function getbutterfly_metrotabs_render_group( $attributes, $content, $block ) {
     $buttons  = '';
     $panels   = '';
     $used     = [];
-    $items    = getbutterfly_metrotabs_items( null, count( $block->inner_blocks ) );
+    // Every item is taken from the stack, then the ones hidden in the editor (false) are dropped
+    $items    = array_values( array_filter( getbutterfly_metrotabs_items( null, count( $block->inner_blocks ) ) ) );
 
     foreach ( $items as $index => [ $title, $icon, $inner ] ) {
         $label = wp_strip_all_tags( $title );
@@ -171,8 +172,8 @@ function getbutterfly_metrotabs_render_group( $attributes, $content, $block ) {
  * Stack of rendered tab items. WordPress renders inner blocks before the parent's callback,
  * so each group takes the last N items pushed (nested groups take theirs first).
  *
- * @param array|null $push Item to push: [ title, icon, inner HTML ].
- * @param int        $take Number of items to pop.
+ * @param array|false|null $push Item to push: [ title, icon, inner HTML ], or false for a hidden tab.
+ * @param int              $take Number of items to pop.
  * @return array
  */
 function getbutterfly_metrotabs_items( $push = null, $take = 0 ) {
@@ -204,7 +205,8 @@ function getbutterfly_metrotabs_render_item( $attributes, $content, $block ) {
     $inner = preg_replace( '~</div>\s*</div>\s*$~', '', $inner );
 
     if ( isset( $block->context['getbutterfly/metrotabs'] ) ) {
-        getbutterfly_metrotabs_items( [ $title, (string) ( $attributes['icon'] ?? '' ), $inner ] );
+        $hidden = ( $block->parsed_block['attrs']['metadata']['blockVisibility'] ?? null ) === false;
+        getbutterfly_metrotabs_items( $hidden ? false : [ $title, (string) ( $attributes['icon'] ?? '' ), $inner ] );
 
         return '';
     }

@@ -6,7 +6,7 @@ Plugin URI: https://getbutterfly.com/wordpress-plugins/metro-tabs/
 Requires PHP: 8.0
 Requires at least: 7.1
 Tested up to: 7.2
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GNU General Public License v3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -64,6 +64,12 @@ Explore more [WordPress Plugins](https://getbutterfly.com/wordpress-plugins/).
 6. Source code demonstrating ARIA roles and keyboard navigation attributes
 
 == Changelog ==
+
+= 1.2.3 =
+* FIX: Vertical tab groups no longer leave thousands of pixels of empty space below them
+* FIX: A tab hidden with the editor's Hide option no longer shows to visitors
+* FIX: Links to a tab open it when its title is in Cyrillic, Greek, Chinese or another non-Latin script, and a broken link no longer stops the other tab groups
+* FIX: Tabs that remember the last choice keep working when the visitor blocks storage
 
 = 1.2.2 =
 * UPDATE: Tested up to WordPress 7.2
